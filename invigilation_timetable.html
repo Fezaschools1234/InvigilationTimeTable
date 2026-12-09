@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Invigilation Timetable System</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --secondary: #0f766e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #15803d;
+      --warning: #b45309;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 0.35rem;
+      border-radius: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: white;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-tab.active {
+      background: white;
+      color: var(--primary);
+    }
+
+    .nav-badge {
+      background: rgba(255, 255, 255, 0.25);
+      padding: 0.05rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    .nav-tab.active .nav-badge {
+      background: #e0e7ff;
+      color: var(--primary);
+    }
+
+    /* Container & Panels */
+    .container {
+      max-width: 1280px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .card-header h2 {
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    .badge {
+      background: #e0e7ff;
+      color: var(--primary);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-success {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    /* Forms & Inputs */
+    .form-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      margin-bottom: 0.85rem;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    select {
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.15);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #0d9488;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #166534;
+    }
+
+    .btn-outline {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 0.25rem 0.55rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.82rem;
+    }
+
+    .btn-lg {
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+    }
+
+    /* Lists & Tags */
+    .item-list {
+      max-height: 310px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 0.4rem;
+      background: #f8fafc;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 0.45rem 0.7rem;
+      border-radius: 5px;
+      margin-bottom: 0.35rem;
+      border: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+    }
+
+    .list-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-tag {
+      font-size: 0.75rem;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      margin-left: 0.4rem;
+    }
+
+    /* Checkbox Selection Grid */
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 0.45rem;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #f8fafc;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: white;
+      padding: 0.4rem 0.6rem;
+      border-radius: 5px;
+      border: 1px solid #e2e8f0;
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-item:hover {
+      border-color: var(--primary);
+    }
+
+    .check-item input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Session Config Blocks */
+    .session-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .session-box h4 {
+      font-size: 0.9rem;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Day Override Table */
+    .day-config-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 0.5rem;
+    }
+
+    .day-config-table th, .day-config-table td {
+      border: 1px solid #cbd5e1;
+      padding: 0.45rem 0.65rem;
+      text-align: left;
+    }
+
+    .day-config-table th {
+      background: #e2e8f0;
+    }
+
+    /* Saved Timetables Archive Cards */
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 1rem;
+    }
+
+    .archive-card {
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .archive-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .archive-card h3 {
+      font-size: 1rem;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .archive-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .archive-actions {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 0.65rem;
+    }
+
+    /* Official Timetable Output Styling */
+    .timetable-wrapper {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      overflow-x: auto;
+    }
+
+    .official-header {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .official-header h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #000;
+      text-decoration: underline;
+    }
+
+    .official-header p {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-top: 0.25rem;
+    }
+
+    table.official-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 2px solid #000;
+      font-size: 0.88rem;
+      color: #000;
+    }
+
+    table.official-table th,
+    table.official-table td {
+      border: 1.5px solid #000;
+      padding: 0.45rem 0.5rem;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    table.official-table th {
+      background-color: #f1f5f9;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    table.official-table td.date-cell {
+      font-weight: 700;
+      background-color: #fafafa;
+      white-space: nowrap;
+    }
+
+    table.official-table td.session-cell {
+      font-weight: 700;
+    }
+
+    table.official-table td.time-cell {
+      font-weight: 600;
+      white-space: nowrap;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    table.official-table td.time-cell:hover {
+      background-color: #fef08a;
+    }
+
+    table.official-table td.invigilator-cell {
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    table.official-table td.invigilator-cell:hover {
+      background-color: #fef08a;
+    }
+
+    .venue-sub {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .official-footer {
+      margin-top: 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #000;
+    }
+
+    .sig-block {
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    .sig-line {
+      width: 220px;
+      border-bottom: 1.5px solid #000;
+      margin-bottom: 0.35rem;
+      height: 28px;
+    }
+
+    /* Summary Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .stat-pill {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 0.45rem 0.7rem;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+    }
+
+    .stat-pill strong {
+      color: var(--primary);
+    }
+
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .alert-info {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+    }
+
+    .alert-warning {
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+
+    /* Modal for Editing Cell */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: white;
+      }
+      header, .no-print, #tab-setup, #tab-configure, #tab-saved, .stats-card {
+        display: none !important;
+      }
+      #tab-timetable {
+        display: block !important;
+      }
+      .container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .timetable-wrapper {
+        box-shadow: none;
+        padding: 0;
+      }
+      table.official-table th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="no-print">
+    <div>
+      <h1>Exam Invigilation Timetable System</h1>
+      <p>Permanent School Database &amp; Saved Timetables Archive</p>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('setup', this)">1. Master Data</button>
+      <button class="nav-tab" onclick="switchTab('configure', this)">2. Create Timetable</button>
+      <button class="nav-tab" onclick="switchTab('timetable', this)">3. Active Timetable</button>
+      <button class="nav-tab" onclick="switchTab('saved', this)">
+        4. Saved Timetables <span class="nav-badge" id="saved-count-badge">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="container">
+
+    <!-- ==================== TAB 1: MASTER DATA SETUP ==================== -->
+    <div id="tab-setup" class="tab-panel active">
+      <div class="alert alert-info" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <span><strong>Enter Data Once:</strong> Add your school's teachers, exam rooms/venues, and classes (Form 1–4 streams &amp; Form 5–6 combinations). Everything is stored permanently in your browser for all future exams.</span>
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="loadSampleData()">Fill Sample Data</button>
+          <button class="btn btn-outline btn-sm" onclick="exportFullBackup()">Export All Data (JSON)</button>
+          <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+            Import Backup
+            <input type="file" accept=".json" onchange="importFullBackup(event)" style="display:none;">
+          </label>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <!-- Teachers Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Teachers (Invigilators)</h2>
+            <span class="badge" id="count-teachers">0</span>
+          </div>
+          <div class="form-row">
+            <input type="text" id="input-teacher" placeholder="e.g., ZAINAB M or MHANDO" onkeydown="if(event.key==='Enter') addTeacher()" />
+            <button class="btn btn-primary" onclick="addTeacher()">Add</button>
+          </div>
+          <div class="item-list" id="list-teachers"></div>
+        </div>
+
+        <!-- Venues / Rooms Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Exam Venues / Rooms</h2>
+            <span class="badge" id="count-venues">0</span>
+          </div>
+          <div class="form-row">
+            <input type="text" id="input-venue-name" placeholder="Room name (e.g., Main Hall, Room 101)" style="flex:2;" onkeydown="if(event.key==='Enter') addVenue()" />
+            <input type="number" id="input-venue-cap" placeholder="Cap." min="1" style="flex:1;" title="Optional capacity" onkeydown="if(event.key==='Enter') addVenue()" />
+            <button class="btn btn-primary" onclick="addVenue()">Add</button>
+          </div>
+          <div class="item-list" id="list-venues"></div>
+        </div>
+
+        <!-- Classes (Streams & Combinations) Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Classes (Streams &amp; Combinations)</h2>
+            <span class="badge" id="count-classes">0</span>
+          </div>
+          <div class="form-row">
+            <select id="input-class-level" onchange="updateClassPlaceholder()" style="flex:1;">
+              <option value="Form 1">Form 1 (Stream)</option>
+              <option value="Form 2">Form 2 (Stream)</option>
+              <option value="Form 3">Form 3 (Stream)</option>
+              <option value="Form 4">Form 4 (Stream)</option>
+              <option value="Form 5">Form 5 (Combination)</option>
+              <option value="Form 6">Form 6 (Combination)</option>
+            </select>
+            <input type="text" id="input-class-code" placeholder="Stream e.g., A, B, C" style="flex:1;" onkeydown="if(event.key==='Enter') addClass()" />
+            <button class="btn btn-primary" onclick="addClass()">Add</button>
+          </div>
+          <div class="item-list" id="list-classes"></div>
+        </div>
+      </div>
+
+      <div style="text-align:right;">
+        <button class="btn btn-primary btn-lg" onclick="switchTab('configure', document.querySelectorAll('.nav-tab')[1])">
+          Proceed to Create Timetable &rarr;
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: EXAM CONFIGURATION ==================== -->
+    <div id="tab-configure" class="tab-panel">
+      <div class="grid-2">
+        <!-- Left Column: Header, Dates & Sessions -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Exam Title &amp; Signatory Details</h2>
+            </div>
+            <div class="form-group">
+              <label>Timetable Heading Title</label>
+              <input type="text" id="cfg-title" value="ANNUAL EXAMINATIONS INVIGILATION TIME TABLE NOVEMBER 2026" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>School Name</label>
+                <input type="text" id="cfg-school" value="FEZA GIRLS SECONDARY & HIGH SCHOOL" />
+              </div>
+              <div class="form-group">
+                <label>Approving Authority Name</label>
+                <input type="text" id="cfg-head-name" value="MURATAL ANARBEAV" />
+              </div>
+              <div class="form-group">
+                <label>Title / Role</label>
+                <input type="text" id="cfg-head-title" value="HEADMASTER" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Exam Dates &amp; Sessions Setup</h2>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Start Date</label>
+                <input type="date" id="cfg-start-date" onchange="buildExamDaysList()" />
+              </div>
+              <div class="form-group">
+                <label>End Date</label>
+                <input type="date" id="cfg-end-date" onchange="buildExamDaysList()" />
+              </div>
+              <div class="form-group">
+                <label>Sessions per Day</label>
+                <select id="cfg-num-sessions" onchange="renderSessionInputs(); buildExamDaysList();">
+                  <option value="1">1 Session per Day</option>
+                  <option value="2" selected>2 Sessions per Day</option>
+                  <option value="3">3 Sessions per Day</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row" style="align-items:center; margin-bottom:0.75rem;">
+              <label class="check-item" style="border:none; padding:0; background:transparent;">
+                <input type="checkbox" id="cfg-skip-sunday" checked onchange="buildExamDaysList()" />
+                Skip Sundays automatically
+              </label>
+              <label class="check-item" style="border:none; padding:0; background:transparent; margin-left:1rem;">
+                <input type="checkbox" id="cfg-skip-saturday" onchange="buildExamDaysList()" />
+                Skip Saturdays automatically
+              </label>
+            </div>
+
+            <div id="session-time-inputs"></div>
+
+            <div style="margin-top:1rem;">
+              <label>Exam Days Schedule (Uncheck non-exam days or adjust sessions on specific days)</label>
+              <div style="max-height:220px; overflow-y:auto;">
+                <table class="day-config-table">
+                  <thead>
+                    <tr>
+                      <th style="width:45px;">Active</th>
+                      <th>Date</th>
+                      <th>Day</th>
+                      <th>Sessions on this Day</th>
+                    </tr>
+                  </thead>
+                  <tbody id="exam-days-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Select Needed Classes, Venues & Teachers -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Select Classes Doing Exams &amp; Assign Rooms</h2>
+              <div>
+                <button class="btn btn-outline btn-sm" onclick="toggleAllChecks('sel-class', true)">Select All</button>
+                <button class="btn btn-outline btn-sm" onclick="toggleAllChecks('sel-class', false)">Clear</button>
+              </div>
+            </div>
+            <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.5rem;">
+              Tick only the classes sitting for exams. Optionally pair each selected class with its exam room/venue.
+            </p>
+            <div id="select-classes-container" style="max-height:250px; overflow-y:auto; border:1px solid var(--border); border-radius:6px; padding:0.5rem; background:#f8fafc;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Select Needed Venues / Rooms (General Pool)</h2>
+              <div>
+                <button class="btn btn-outline btn-sm" onclick="toggleAllChecks('sel-venue', true)">Select All</button>
+                <button class="btn btn-outline btn-sm" onclick="toggleAllChecks('sel-venue', false)">Clear</button>
+              </div>
+            </div>
+            <div class="check-grid" id="select-venues-container"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Select Teachers Available to Invigilate</h2>
+              <div>
+                <button class="btn btn-outline btn-sm" onclick="toggleAllChecks('sel-teacher', true)">Select All</button>
+                <button class="btn btn-outline btn-sm" onclick="toggleAllChecks('sel-teacher', false)">Clear</button>
+              </div>
+            </div>
+            <div class="check-grid" id="select-teachers-container"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-top:0.5rem;">
+        <button class="btn btn-outline" onclick="switchTab('setup', document.querySelectorAll('.nav-tab')[0])">
+          &larr; Back to Master Data
+        </button>
+        <button class="btn btn-primary btn-lg" onclick="generateTimetable()">
+          Generate &amp; Save Timetable
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: GENERATED TIMETABLE ==================== -->
+    <div id="tab-timetable" class="tab-panel">
+      <div id="no-active-timetable" class="card" style="text-align:center; padding:2.5rem; display:none;">
+        <h3 style="color:var(--primary); margin-bottom:0.5rem;">No Active Timetable Loaded</h3>
+        <p style="color:var(--muted); margin-bottom:1rem;">Generate a new timetable or open a previously saved one from your archive.</p>
+        <button class="btn btn-primary" onclick="switchTab('configure', document.querySelectorAll('.nav-tab')[1])">Create New Timetable</button>
+        <button class="btn btn-outline" onclick="switchTab('saved', document.querySelectorAll('.nav-tab')[3])">View Saved Timetables</button>
+      </div>
+
+      <div id="active-timetable-content">
+        <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <div>
+            <span class="badge badge-success" id="save-status-badge">Saved in Archive</span>
+            <span style="font-size:0.86rem; margin-left:0.4rem;">Click any <strong>teacher cell</strong> or <strong>time cell</strong> to edit directly.</span>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="saveAsNewCopy()">Save as New Copy</button>
+            <button class="btn btn-outline btn-sm" onclick="generateTimetable()">Re-Shuffle</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportCSV()">Download CSV</button>
+            <button class="btn btn-primary btn-sm" onclick="window.print()">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div id="timetable-warning" class="alert alert-warning no-print" style="display:none;"></div>
+
+        <div class="timetable-wrapper" id="printable-area">
+          <div class="official-header">
+            <h2 id="out-title">ANNUAL EXAMINATIONS INVIGILATION TIME TABLE</h2>
+            <p id="out-subtitle"></p>
+          </div>
+
+          <table class="official-table" id="official-table">
+            <thead id="out-thead"></thead>
+            <tbody id="out-tbody"></tbody>
+          </table>
+
+          <div class="official-footer">
+            <div class="sig-block">
+              <div class="sig-line"></div>
+              <div id="out-head-name">MURATAL ANARBEAV</div>
+              <div id="out-head-title">HEADMASTER</div>
+              <div id="out-school">FEZA GIRLS</div>
+            </div>
+            <div style="text-align:right; font-size:0.8rem; color:#475569;" id="out-generated-date"></div>
+          </div>
+        </div>
+
+        <!-- Workload Distribution Card -->
+        <div class="card stats-card no-print" style="margin-top:1.25rem;">
+          <div class="card-header">
+            <h2>Invigilation Workload Distribution (Fairness Check)</h2>
+            <span class="badge" id="total-slots-badge">0 Total Duty Slots</span>
+          </div>
+          <div class="stats-grid" id="workload-stats"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: SAVED TIMETABLES ARCHIVE ==================== -->
+    <div id="tab-saved" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Saved Timetables Archive (Review, Edit &amp; Reuse)</h2>
+          <span class="badge" id="archive-total-badge">0 Saved</span>
+        </div>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:1rem;">
+          Every timetable you generate is stored here automatically. You can <strong>Open &amp; Edit</strong> any timetable, <strong>Reuse its Setup</strong> (classes, rooms, teachers, and sessions) for a new exam period, or delete old ones.
+        </p>
+        <div id="saved-timetables-list" class="archive-grid"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Modal for Manual Cell Swap -->
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal-box">
+      <h3 style="color:var(--primary); margin-bottom:0.5rem;">Change Invigilator</h3>
+      <p id="modal-slot-info" style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem;"></p>
+      <div class="form-group">
+        <label>Select Teacher</label>
+        <select id="modal-teacher-select"></select>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1rem;">
+        <button class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveCellEdit()">Save Change</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for Editing Session Time -->
+  <div class="modal-backdrop" id="time-modal">
+    <div class="modal-box">
+      <h3 style="color:var(--primary); margin-bottom:0.5rem;">Edit Session Label &amp; Time</h3>
+      <p id="time-modal-info" style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem;"></p>
+      <div class="form-group">
+        <label>Session Label</label>
+        <input type="text" id="modal-session-name" />
+      </div>
+      <div class="form-group">
+        <label>Time Range (e.g., 08:00AM-11:00AM)</label>
+        <input type="text" id="modal-session-time" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1rem;">
+        <button class="btn btn-outline" onclick="closeTimeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveTimeEdit()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE & LOCAL STORAGE ====================
+    const MASTER_STORAGE_KEY = 'school_exam_master_data_v2';
+    const TIMETABLES_STORAGE_KEY = 'school_exam_saved_timetables_v2';
+
+    let masterData = {
+      teachers: [],
+      venues: [],
+      classes: []
+    };
+
+    let savedTimetables = [];     // Array of saved timetable objects
+    let generatedSchedule = null; // Currently viewed/edited timetable
+    let editingCell = null;       // { dayIdx, sessionIdx, colIdx }
+    let editingTimeCell = null;   // { dayIdx, sessionIdx }
+
+    const SAMPLE_DATA = {
+      teachers: [
+        "ZAINAB M", "JAMILE", "HILYAT", "HALIMA T", "MHANDO", "CHANDE",
+        "FELIX", "RADHIA", "SHIJA", "BILAILA", "MIZA", "AMINA H",
+        "MBAWALA", "ILHAM", "RAJABU", "MBWENI", "YUSUPH", "BILAL",
+        "FATIMA", "TASNIM", "KASSIM", "FLAVIAN", "SWAUMU", "YAHYA",
+        "MOHAMED", "SAMIRA", "MAPUNDA", "ASHA MOTTO"
+      ],
+      venues: [
+        { name: "Room 101", capacity: 40 },
+        { name: "Room 102", capacity: 40 },
+        { name: "Room 103", capacity: 40 },
+        { name: "Room 201", capacity: 40 },
+        { name: "Room 202", capacity: 40 },
+        { name: "Room 203", capacity: 40 },
+        { name: "Main Hall", capacity: 120 },
+        { name: "Science Lab 1", capacity: 35 }
+      ],
+      classes: [
+        { level: "Form 1", code: "A", label: "F1A" },
+        { level: "Form 1", code: "B", label: "F1B" },
+        { level: "Form 1", code: "C", label: "F1C" },
+        { level: "Form 2", code: "A", label: "F2A" },
+        { level: "Form 2", code: "B", label: "F2B" },
+        { level: "Form 3", code: "A", label: "F3A" },
+        { level: "Form 3", code: "B", label: "F3B" },
+        { level: "Form 3", code: "C", label: "F3C" },
+        { level: "Form 4", code: "A", label: "F4A" },
+        { level: "Form 4", code: "B", label: "F4B" },
+        { level: "Form 5", code: "PCM", label: "F5 PCM" },
+        { level: "Form 5", code: "PCB", label: "F5 PCB" },
+        { level: "Form 5", code: "HGL", label: "F5 HGL" },
+        { level: "Form 6", code: "PCM", label: "F6 PCM" },
+        { level: "Form 6", code: "EGM", label: "F6 EGM" }
+      ]
+    };
+
+    function saveMasterToStorage() {
+      localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterData));
+    }
+
+    function saveTimetablesToStorage() {
+      localStorage.setItem(TIMETABLES_STORAGE_KEY, JSON.stringify(savedTimetables));
+      updateSavedCountBadges();
+    }
+
+    function loadFromStorage() {
+      // Load Master Data (starts empty on first visit so user enters their own data once)
+      const savedMaster = localStorage.getItem(MASTER_STORAGE_KEY);
+      if (savedMaster) {
+        try {
+          masterData = JSON.parse(savedMaster);
+        } catch (e) {
+          console.error("Failed to parse master data", e);
+        }
+      }
+
+      // Load Saved Timetables Archive
+      const savedTT = localStorage.getItem(TIMETABLES_STORAGE_KEY);
+      if (savedTT) {
+        try {
+          savedTimetables = JSON.parse(savedTT);
+          if (savedTimetables.length > 0) {
+            // Load the most recent timetable into Active view
+            generatedSchedule = JSON.parse(JSON.stringify(savedTimetables[0]));
+          }
+        } catch (e) {
+          console.error("Failed to parse saved timetables", e);
+        }
+      }
+      updateSavedCountBadges();
+    }
+
+    function updateSavedCountBadges() {
+      document.getElementById('saved-count-badge').textContent = savedTimetables.length;
+      const archiveBadge = document.getElementById('archive-total-badge');
+      if (archiveBadge) {
+        archiveBadge.textContent = `${savedTimetables.length} Saved`;
+      }
+    }
+
+    function loadSampleData() {
+      if (masterData.teachers.length > 0 || masterData.venues.length > 0 || masterData.classes.length > 0) {
+        if (!confirm("This will replace your current Master Data with sample data. Continue?")) return;
+      }
+      masterData = JSON.parse(JSON.stringify(SAMPLE_DATA));
+      saveMasterToStorage();
+      renderMasterLists();
+      renderConfigSelections();
+    }
+
+    function exportFullBackup() {
+      const backupPayload = {
+        exportedAt: new Date().toISOString(),
+        masterData,
+        savedTimetables
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "school_invigilation_full_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importFullBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.masterData) {
+            masterData = parsed.masterData;
+            saveMasterToStorage();
+          } else if (parsed.teachers && parsed.venues && parsed.classes) {
+            masterData = parsed;
+            saveMasterToStorage();
+          }
+          if (Array.isArray(parsed.savedTimetables)) {
+            savedTimetables = parsed.savedTimetables;
+            saveTimetablesToStorage();
+            if (savedTimetables.length > 0) {
+              generatedSchedule = JSON.parse(JSON.stringify(savedTimetables[0]));
+            }
+          }
+          renderMasterLists();
+          renderConfigSelections();
+          renderSavedTimetablesList();
+          renderGeneratedTimetable();
+          alert("Backup data imported successfully!");
+        } catch (err) {
+          alert("Error reading backup JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      if (tabName === 'configure') {
+        renderConfigSelections();
+      } else if (tabName === 'timetable') {
+        renderGeneratedTimetable();
+      } else if (tabName === 'saved') {
+        renderSavedTimetablesList();
+      }
+    }
+
+    // ==================== TAB 1: MASTER DATA CRUD ====================
+    function addTeacher() {
+      const input = document.getElementById('input-teacher');
+      const name = input.value.trim().toUpperCase();
+      if (!name) return;
+      if (masterData.teachers.includes(name)) {
+        alert("Teacher already exists in the list.");
+        return;
+      }
+      masterData.teachers.push(name);
+      input.value = '';
+      saveMasterToStorage();
+      renderMasterLists();
+    }
+
+    function removeTeacher(idx) {
+      masterData.teachers.splice(idx, 1);
+      saveMasterToStorage();
+      renderMasterLists();
+    }
+
+    function addVenue() {
+      const nameInput = document.getElementById('input-venue-name');
+      const capInput = document.getElementById('input-venue-cap');
+      const name = nameInput.value.trim();
+      const capacity = capInput.value ? parseInt(capInput.value, 10) : null;
+      if (!name) return;
+      if (masterData.venues.some(v => v.name.toLowerCase() === name.toLowerCase())) {
+        alert("Venue/Room already exists.");
+        return;
+      }
+      masterData.venues.push({ name, capacity });
+      nameInput.value = '';
+      capInput.value = '';
+      saveMasterToStorage();
+      renderMasterLists();
+    }
+
+    function removeVenue(idx) {
+      masterData.venues.splice(idx, 1);
+      saveMasterToStorage();
+      renderMasterLists();
+    }
+
+    function updateClassPlaceholder() {
+      const level = document.getElementById('input-class-level').value;
+      const input = document.getElementById('input-class-code');
+      if (level === 'Form 5' || level === 'Form 6') {
+        input.placeholder = "Combination e.g., PCM, PCB, HGL";
+      } else {
+        input.placeholder = "Stream e.g., A, B, C";
+      }
+    }
+
+    function addClass() {
+      const level = document.getElementById('input-class-level').value;
+      const code = document.getElementById('input-class-code').value.trim().toUpperCase();
+      if (!code) return;
+
+      const shortPrefix = level.replace("Form ", "F");
+      const label = (level === "Form 5" || level === "Form 6")
+        ? `${shortPrefix} ${code}`
+        : `${shortPrefix}${code}`;
+
+      if (masterData.classes.some(c => c.label === label)) {
+        alert("Class already exists.");
+        return;
+      }
+      masterData.classes.push({ level, code, label });
+      document.getElementById('input-class-code').value = '';
+      saveMasterToStorage();
+      renderMasterLists();
+    }
+
+    function removeClass(idx) {
+      masterData.classes.splice(idx, 1);
+      saveMasterToStorage();
+      renderMasterLists();
+    }
+
+    function renderMasterLists() {
+      const tList = document.getElementById('list-teachers');
+      document.getElementById('count-teachers').textContent = masterData.teachers.length;
+      tList.innerHTML = masterData.teachers.length
+        ? masterData.teachers.map((t, i) => `
+            <div class="list-item">
+              <span><strong>${t}</strong></span>
+              <button class="btn btn-danger" onclick="removeTeacher(${i})">Remove</button>
+            </div>
+          `).join('')
+        : '<p style="color:var(--muted); font-size:0.85rem; padding:0.5rem;">No teachers stored yet. Add teachers above.</p>';
+
+      const vList = document.getElementById('list-venues');
+      document.getElementById('count-venues').textContent = masterData.venues.length;
+      vList.innerHTML = masterData.venues.length
+        ? masterData.venues.map((v, i) => `
+            <div class="list-item">
+              <span><strong>${v.name}</strong> ${v.capacity ? `<span class="sub-tag">Cap: ${v.capacity}</span>` : ''}</span>
+              <button class="btn btn-danger" onclick="removeVenue(${i})">Remove</button>
+            </div>
+          `).join('')
+        : '<p style="color:var(--muted); font-size:0.85rem; padding:0.5rem;">No venues stored yet. Add exam rooms above.</p>';
+
+      const cList = document.getElementById('list-classes');
+      document.getElementById('count-classes').textContent = masterData.classes.length;
+      cList.innerHTML = masterData.classes.length
+        ? masterData.classes.map((c, i) => `
+            <div class="list-item">
+              <span><strong>${c.label}</strong> <span class="sub-tag">${c.level}</span></span>
+              <button class="btn btn-danger" onclick="removeClass(${i})">Remove</button>
+            </div>
+          `).join('')
+        : '<p style="color:var(--muted); font-size:0.85rem; padding:0.5rem;">No classes stored yet. Add streams/combinations above.</p>';
+    }
+
+    // ==================== TAB 2: CONFIGURATION ====================
+    function initDefaultDates() {
+      const startEl = document.getElementById('cfg-start-date');
+      const endEl = document.getElementById('cfg-end-date');
+      if (!startEl.value) {
+        const today = new Date().toISOString().split('T')[0];
+        startEl.value = today;
+        const nextWeek = new Date(Date.now() + 5 * 86400000).toISOString().split('T')[0];
+        endEl.value = nextWeek;
+      }
+      renderSessionInputs();
+      buildExamDaysList();
+    }
+
+    function renderSessionInputs(customSessions = null) {
+      const count = parseInt(document.getElementById('cfg-num-sessions').value, 10);
+      const container = document.getElementById('session-time-inputs');
+      const defaults = [
+        { name: "FIRST", start: "08:00", end: "11:00" },
+        { name: "SECOND", start: "12:50", end: "15:50" },
+        { name: "THIRD", start: "16:00", end: "18:00" }
+      ];
+
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        const def = (customSessions && customSessions[i])
+          ? customSessions[i]
+          : (defaults[i] || { name: `SESSION ${i + 1}`, start: "08:00", end: "10:00" });
+
+        html += `
+          <div class="session-box">
+            <h4>Session ${i + 1} Settings</h4>
+            <div class="form-row" style="margin-bottom:0;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Session Label</label>
+                <input type="text" id="sess-name-${i}" value="${def.name}" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Start Time</label>
+                <input type="time" id="sess-start-${i}" value="${def.start}" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>End Time</label>
+                <input type="time" id="sess-end-${i}" value="${def.end}" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function buildExamDaysList() {
+      const startVal = document.getElementById('cfg-start-date').value;
+      const endVal = document.getElementById('cfg-end-date').value;
+      const skipSun = document.getElementById('cfg-skip-sunday').checked;
+      const skipSat = document.getElementById('cfg-skip-saturday').checked;
+      const maxSessions = parseInt(document.getElementById('cfg-num-sessions').value, 10);
+      const tbody = document.getElementById('exam-days-tbody');
+
+      if (!startVal || !endVal) {
+        tbody.innerHTML = '';
+        return;
+      }
+
+      const start = new Date(startVal + "T00:00:00");
+      const end = new Date(endVal + "T00:00:00");
+      const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+      let rows = '';
+      let cursor = new Date(start);
+      let safety = 0;
+
+      while (cursor <= end && safety < 60) {
+        const dow = cursor.getDay();
+        const isSkipped = (skipSun && dow === 0) || (skipSat && dow === 6);
+        const yyyy = cursor.getFullYear();
+        const mm = String(cursor.getMonth() + 1).padStart(2, '0');
+        const dd = String(cursor.getDate()).padStart(2, '0');
+        const isoDate = `${yyyy}-${mm}-${dd}`;
+        const displayDate = `${dd}/${mm}/${yyyy}`;
+
+        let sessionOptions = '';
+        for (let s = 1; s <= maxSessions; s++) {
+          sessionOptions += `<option value="${s}" ${s === maxSessions ? 'selected' : ''}>${s} Session${s > 1 ? 's' : ''}</option>`;
+        }
+
+        rows += `
+          <tr>
+            <td style="text-align:center;">
+              <input type="checkbox" class="exam-day-check" data-date="${displayDate}" data-iso="${isoDate}" ${!isSkipped ? 'checked' : ''} />
+            </td>
+            <td><strong>${displayDate}</strong></td>
+            <td>${dayNames[dow]}</td>
+            <td>
+              <select class="exam-day-sessions" data-iso="${isoDate}" style="padding:0.25rem;">
+                ${sessionOptions}
+              </select>
+            </td>
+          </tr>
+        `;
+        cursor.setDate(cursor.getDate() + 1);
+        safety++;
+      }
+
+      tbody.innerHTML = rows;
+    }
+
+    function renderConfigSelections(preset = null) {
+      const classContainer = document.getElementById('select-classes-container');
+      const venueOptions = `<option value="">-- Auto / Same as Class --</option>` +
+        masterData.venues.map(v => `<option value="${v.name}">${v.name}</option>`).join('');
+
+      if (masterData.classes.length === 0) {
+        classContainer.innerHTML = '<p style="color:var(--muted); font-size:0.85rem; padding:0.5rem;">No classes in Master Data yet. Go to Tab 1 to add classes first.</p>';
+      } else {
+        classContainer.innerHTML = masterData.classes.map(c => {
+          const matchedCol = preset && preset.columns ? preset.columns.find(col => col.classLabel === c.label) : null;
+          const isChecked = preset ? Boolean(matchedCol) : true;
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:white; padding:0.4rem 0.6rem; border:1px solid #e2e8f0; border-radius:5px; margin-bottom:0.35rem; gap:0.5rem;">
+              <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer; margin:0; flex:1;">
+                <input type="checkbox" class="sel-class" value="${c.label}" ${isChecked ? 'checked' : ''} />
+                <span><strong>${c.label}</strong> <small style="color:var(--muted);">(${c.level})</small></span>
+              </label>
+              <select class="class-venue-map" data-class="${c.label}" style="width:170px; padding:0.25rem 0.4rem; font-size:0.82rem;">
+                ${venueOptions}
+              </select>
+            </div>
+          `;
+        }).join('');
+
+        // Restore mapped venues if reusing a preset
+        if (preset && preset.columns) {
+          preset.columns.forEach(col => {
+            const sel = document.querySelector(`.class-venue-map[data-class="${col.classLabel}"]`);
+            if (sel && col.venue) sel.value = col.venue;
+          });
+        }
+      }
+
+      const venueContainer = document.getElementById('select-venues-container');
+      venueContainer.innerHTML = masterData.venues.length
+        ? masterData.venues.map(v => {
+            const isChecked = preset && preset.selectedVenuesPool
+              ? preset.selectedVenuesPool.includes(v.name)
+              : true;
+            return `
+              <label class="check-item">
+                <input type="checkbox" class="sel-venue" value="${v.name}" ${isChecked ? 'checked' : ''} />
+                <span>${v.name}</span>
+              </label>
+            `;
+          }).join('')
+        : '<p style="color:var(--muted); font-size:0.85rem;">No venues added yet.</p>';
+
+      const teacherContainer = document.getElementById('select-teachers-container');
+      teacherContainer.innerHTML = masterData.teachers.length
+        ? masterData.teachers.map(t => {
+            const isChecked = preset && preset.selectedTeachers
+              ? preset.selectedTeachers.includes(t)
+              : true;
+            return `
+              <label class="check-item">
+                <input type="checkbox" class="sel-teacher" value="${t}" ${isChecked ? 'checked' : ''} />
+                <span>${t}</span>
+              </label>
+            `;
+          }).join('')
+        : '<p style="color:var(--muted); font-size:0.85rem;">No teachers added yet.</p>';
+    }
+
+    function toggleAllChecks(className, state) {
+      document.querySelectorAll('.' + className).forEach(cb => cb.checked = state);
+    }
+
+    function formatTime12Hour(time24) {
+      if (!time24) return "";
+      const [hStr, mStr] = time24.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12;
+      if (h === 0) h = 12;
+      return `${String(h).padStart(2, '0')}:${mStr}${ampm}`;
+    }
+
+    // ==================== TAB 3: TIMETABLE GENERATION & AUTO-SAVE ====================
+    function generateTimetable() {
+      const selectedClasses = [];
+      const selectedVenuesPool = Array.from(document.querySelectorAll('.sel-venue:checked')).map(el => el.value);
+
+      document.querySelectorAll('.sel-class:checked').forEach((cb, idx) => {
+        const classLabel = cb.value;
+        const mappedSelect = document.querySelector(`.class-venue-map[data-class="${classLabel}"]`);
+        let venue = mappedSelect ? mappedSelect.value : "";
+        if (!venue && selectedVenuesPool.length > 0) {
+          venue = selectedVenuesPool[idx % selectedVenuesPool.length];
+        }
+        selectedClasses.push({
+          classLabel,
+          venue
+        });
+      });
+
+      const selectedTeachers = Array.from(document.querySelectorAll('.sel-teacher:checked')).map(el => el.value);
+
+      const numSessions = parseInt(document.getElementById('cfg-num-sessions').value, 10);
+      const rawSessionConfigs = [];
+      const sessionDefs = [];
+      for (let i = 0; i < numSessions; i++) {
+        const name = document.getElementById(`sess-name-${i}`).value.trim().toUpperCase() || `SESSION ${i + 1}`;
+        const rawStart = document.getElementById(`sess-start-${i}`).value;
+        const rawEnd = document.getElementById(`sess-end-${i}`).value;
+        rawSessionConfigs.push({ name, start: rawStart, end: rawEnd });
+        sessionDefs.push({
+          name,
+          timeRange: `${formatTime12Hour(rawStart)}-${formatTime12Hour(rawEnd)}`
+        });
+      }
+
+      const activeDays = [];
+      document.querySelectorAll('.exam-day-check:checked').forEach(cb => {
+        const iso = cb.dataset.iso;
+        const dateStr = cb.dataset.date;
+        const daySessCount = parseInt(document.querySelector(`.exam-day-sessions[data-iso="${iso}"]`).value, 10);
+        activeDays.push({
+          date: dateStr,
+          iso,
+          sessionCount: daySessCount
+        });
+      });
+
+      if (selectedClasses.length === 0) {
+        alert("Please select at least one class doing exams.");
+        return;
+      }
+      if (selectedTeachers.length === 0) {
+        alert("Please select at least one teacher to invigilate.");
+        return;
+      }
+      if (activeDays.length === 0) {
+        alert("Please select at least one active exam date.");
+        return;
+      }
+
+      // Track teacher workload for balanced assignment
+      const dutyCount = {};
+      const classHistory = {};
+      selectedTeachers.forEach(t => {
+        dutyCount[t] = 0;
+        classHistory[t] = {};
+      });
+
+      const warningEl = document.getElementById('timetable-warning');
+      let warnings = [];
+      if (selectedTeachers.length < selectedClasses.length) {
+        warnings.push(`You selected ${selectedClasses.length} exam rooms/classes but only ${selectedTeachers.length} teachers. Some teachers had to be double-booked within the same session.`);
+      }
+
+      const daysSchedule = activeDays.map(day => {
+        const sessions = [];
+        const teachersUsedToday = new Set();
+
+        for (let sIdx = 0; sIdx < day.sessionCount; sIdx++) {
+          const sDef = sessionDefs[sIdx] || sessionDefs[0];
+          const usedInThisSession = new Set();
+
+          const colIndices = selectedClasses.map((_, i) => i).sort(() => Math.random() - 0.5);
+          const rowResult = new Array(selectedClasses.length);
+
+          for (const colIdx of colIndices) {
+            const cls = selectedClasses[colIdx];
+            let candidates = selectedTeachers.filter(t => !usedInThisSession.has(t));
+            if (candidates.length === 0) {
+              candidates = [...selectedTeachers];
+            }
+
+            candidates.sort((a, b) => {
+              if (dutyCount[a] !== dutyCount[b]) return dutyCount[a] - dutyCount[b];
+              const aToday = teachersUsedToday.has(a) ? 1 : 0;
+              const bToday = teachersUsedToday.has(b) ? 1 : 0;
+              if (aToday !== bToday) return aToday - bToday;
+              const aSameClass = classHistory[a][cls.classLabel] || 0;
+              const bSameClass = classHistory[b][cls.classLabel] || 0;
+              if (aSameClass !== bSameClass) return aSameClass - bSameClass;
+              return Math.random() - 0.5;
+            });
+
+            const chosenTeacher = candidates[0];
+            usedInThisSession.add(chosenTeacher);
+            teachersUsedToday.add(chosenTeacher);
+            dutyCount[chosenTeacher]++;
+            classHistory[chosenTeacher][cls.classLabel] = (classHistory[chosenTeacher][cls.classLabel] || 0) + 1;
+
+            rowResult[colIdx] = chosenTeacher;
+          }
+
+          sessions.push({
+            sessionName: sDef.name,
+            timeRange: sDef.timeRange,
+            teachers: rowResult
+          });
+        }
+
+        return {
+          date: day.date,
+          sessions
+        };
+      });
+
+      const nowStr = new Date().toLocaleString();
+      generatedSchedule = {
+        id: 'tt_' + Date.now(),
+        createdAt: nowStr,
+        updatedAt: nowStr,
+        title: document.getElementById('cfg-title').value.trim(),
+        school: document.getElementById('cfg-school').value.trim(),
+        headName: document.getElementById('cfg-head-name').value.trim(),
+        headTitle: document.getElementById('cfg-head-title').value.trim(),
+        startDate: document.getElementById('cfg-start-date').value,
+        endDate: document.getElementById('cfg-end-date').value,
+        numSessions,
+        rawSessionConfigs,
+        columns: selectedClasses,
+        selectedVenuesPool,
+        selectedTeachers,
+        days: daysSchedule
+      };
+
+      // Automatically store in Saved Timetables Archive
+      savedTimetables.unshift(JSON.parse(JSON.stringify(generatedSchedule)));
+      saveTimetablesToStorage();
+
+      if (warnings.length > 0) {
+        warningEl.innerHTML = "<strong>Notice:</strong> " + warnings.join(" ");
+        warningEl.style.display = "block";
+      } else {
+        warningEl.style.display = "none";
+      }
+
+      renderGeneratedTimetable();
+      switchTab('timetable', document.querySelectorAll('.nav-tab')[2]);
+    }
+
+    function syncActiveScheduleToArchive() {
+      if (!generatedSchedule) return;
+      generatedSchedule.updatedAt = new Date().toLocaleString();
+      const idx = savedTimetables.findIndex(t => t.id === generatedSchedule.id);
+      if (idx !== -1) {
+        savedTimetables[idx] = JSON.parse(JSON.stringify(generatedSchedule));
+      } else {
+        savedTimetables.unshift(JSON.parse(JSON.stringify(generatedSchedule)));
+      }
+      saveTimetablesToStorage();
+      const statusBadge = document.getElementById('save-status-badge');
+      if (statusBadge) {
+        statusBadge.textContent = `Saved (${generatedSchedule.updatedAt})`;
+      }
+    }
+
+    function saveAsNewCopy() {
+      if (!generatedSchedule) return;
+      const newTitle = prompt("Enter a title for the copied timetable:", generatedSchedule.title + " (Copy)");
+      if (!newTitle) return;
+      const copy = JSON.parse(JSON.stringify(generatedSchedule));
+      copy.id = 'tt_' + Date.now();
+      copy.title = newTitle.trim();
+      copy.createdAt = new Date().toLocaleString();
+      copy.updatedAt = copy.createdAt;
+      generatedSchedule = copy;
+      savedTimetables.unshift(JSON.parse(JSON.stringify(copy)));
+      saveTimetablesToStorage();
+      renderGeneratedTimetable();
+      alert("Saved as a new copy in your Saved Timetables archive!");
+    }
+
+    function renderGeneratedTimetable() {
+      const emptyBox = document.getElementById('no-active-timetable');
+      const contentBox = document.getElementById('active-timetable-content');
+
+      if (!generatedSchedule) {
+        emptyBox.style.display = 'block';
+        contentBox.style.display = 'none';
+        return;
+      }
+
+      emptyBox.style.display = 'none';
+      contentBox.style.display = 'block';
+
+      document.getElementById('out-title').textContent = generatedSchedule.title || "EXAMINATIONS INVIGILATION TIME TABLE";
+      document.getElementById('out-school').textContent = generatedSchedule.school;
+      document.getElementById('out-head-name').textContent = generatedSchedule.headName;
+      document.getElementById('out-head-title').textContent = generatedSchedule.headTitle;
+      document.getElementById('save-status-badge').textContent = `Saved (${generatedSchedule.updatedAt || generatedSchedule.createdAt})`;
+
+      const selectedVenuesSummary = [...new Set(generatedSchedule.columns.map(c => c.venue).filter(Boolean))];
+      document.getElementById('out-subtitle').textContent = selectedVenuesSummary.length
+        ? `Exam Venues: ${selectedVenuesSummary.join(', ')}`
+        : '';
+
+      const thead = document.getElementById('out-thead');
+      let headHtml = `<tr>
+        <th>DATE</th>
+        <th>SESSION</th>`;
+
+      generatedSchedule.columns.forEach(col => {
+        headHtml += `<th>
+          ${col.classLabel}
+          ${col.venue ? `<span class="venue-sub">(${col.venue})</span>` : ''}
+        </th>`;
+      });
+
+      headHtml += `<th>TIME</th></tr>`;
+      thead.innerHTML = headHtml;
+
+      const tbody = document.getElementById('out-tbody');
+      let bodyHtml = '';
+
+      generatedSchedule.days.forEach((day, dayIdx) => {
+        const rowSpan = day.sessions.length;
+        day.sessions.forEach((sess, sIdx) => {
+          bodyHtml += `<tr>`;
+          if (sIdx === 0) {
+            bodyHtml += `<td class="date-cell" rowspan="${rowSpan}">${day.date}</td>`;
+          }
+          bodyHtml += `<td class="session-cell" title="Click to edit session label/time" onclick="openTimeModal(${dayIdx}, ${sIdx})" style="cursor:pointer;">${sess.sessionName}</td>`;
+
+          sess.teachers.forEach((teacherName, colIdx) => {
+            bodyHtml += `<td class="invigilator-cell" title="Click to change teacher" onclick="openEditModal(${dayIdx}, ${sIdx}, ${colIdx})">${teacherName}</td>`;
+          });
+
+          bodyHtml += `<td class="time-cell" title="Click to edit session label/time" onclick="openTimeModal(${dayIdx}, ${sIdx})">${sess.timeRange}</td>`;
+          bodyHtml += `</tr>`;
+        });
+      });
+
+      tbody.innerHTML = bodyHtml;
+      updateWorkloadStats();
+    }
+
+    function updateWorkloadStats() {
+      if (!generatedSchedule) return;
+      const counts = {};
+      generatedSchedule.selectedTeachers.forEach(t => counts[t] = 0);
+
+      let totalSlots = 0;
+      generatedSchedule.days.forEach(d => {
+        d.sessions.forEach(s => {
+          s.teachers.forEach(t => {
+            counts[t] = (counts[t] || 0) + 1;
+            totalSlots++;
+          });
+        });
+      });
+
+      document.getElementById('total-slots-badge').textContent = `${totalSlots} Total Duty Slots`;
+
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      document.getElementById('workload-stats').innerHTML = sorted.map(([name, cnt]) => `
+        <div class="stat-pill">
+          <span>${name}</span>
+          <strong>${cnt} ${cnt === 1 ? 'session' : 'sessions'}</strong>
+        </div>
+      `).join('');
+    }
+
+    // ==================== MANUAL CELL & TIME EDITING (AUTO-SAVES TO ARCHIVE) ====================
+    function openEditModal(dayIdx, sessionIdx, colIdx) {
+      editingCell = { dayIdx, sessionIdx, colIdx };
+      const day = generatedSchedule.days[dayIdx];
+      const sess = day.sessions[sessionIdx];
+      const col = generatedSchedule.columns[colIdx];
+      const currentTeacher = sess.teachers[colIdx];
+
+      document.getElementById('modal-slot-info').textContent =
+        `Date: ${day.date} | Session: ${sess.sessionName} | Class: ${col.classLabel}`;
+
+      // Include both selected teachers and any master teachers so you can even sub in someone new
+      const allPool = Array.from(new Set([...generatedSchedule.selectedTeachers, ...masterData.teachers]));
+      const select = document.getElementById('modal-teacher-select');
+      select.innerHTML = allPool.map(t => {
+        const busyElsewhere = sess.teachers.includes(t) && t !== currentTeacher;
+        return `<option value="${t}" ${t === currentTeacher ? 'selected' : ''}>
+          ${t} ${busyElsewhere ? '(Already assigned in this session)' : ''}
+        </option>`;
+      }).join('');
+
+      document.getElementById('edit-modal').classList.add('open');
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.remove('open');
+      editingCell = null;
+    }
+
+    function saveCellEdit() {
+      if (!editingCell || !generatedSchedule) return;
+      const newTeacher = document.getElementById('modal-teacher-select').value;
+      const { dayIdx, sessionIdx, colIdx } = editingCell;
+      generatedSchedule.days[dayIdx].sessions[sessionIdx].teachers[colIdx] = newTeacher;
+      if (!generatedSchedule.selectedTeachers.includes(newTeacher)) {
+        generatedSchedule.selectedTeachers.push(newTeacher);
+      }
+      closeEditModal();
+      syncActiveScheduleToArchive();
+      renderGeneratedTimetable();
+    }
+
+    function openTimeModal(dayIdx, sessionIdx) {
+      editingTimeCell = { dayIdx, sessionIdx };
+      const day = generatedSchedule.days[dayIdx];
+      const sess = day.sessions[sessionIdx];
+      document.getElementById('time-modal-info').textContent = `Date: ${day.date}`;
+      document.getElementById('modal-session-name').value = sess.sessionName;
+      document.getElementById('modal-session-time').value = sess.timeRange;
+      document.getElementById('time-modal').classList.add('open');
+    }
+
+    function closeTimeModal() {
+      document.getElementById('time-modal').classList.remove('open');
+      editingTimeCell = null;
+    }
+
+    function saveTimeEdit() {
+      if (!editingTimeCell || !generatedSchedule) return;
+      const { dayIdx, sessionIdx } = editingTimeCell;
+      const newName = document.getElementById('modal-session-name').value.trim().toUpperCase();
+      const newTime = document.getElementById('modal-session-time').value.trim().toUpperCase();
+      if (newName) generatedSchedule.days[dayIdx].sessions[sessionIdx].sessionName = newName;
+      if (newTime) generatedSchedule.days[dayIdx].sessions[sessionIdx].timeRange = newTime;
+      closeTimeModal();
+      syncActiveScheduleToArchive();
+      renderGeneratedTimetable();
+    }
+
+    // ==================== TAB 4: SAVED TIMETABLES ARCHIVE (REVIEW, EDIT & REUSE) ====================
+    function renderSavedTimetablesList() {
+      const container = document.getElementById('saved-timetables-list');
+      updateSavedCountBadges();
+
+      if (savedTimetables.length === 0) {
+        container.innerHTML = `<p style="color:var(--muted); padding:1rem;">No saved timetables yet. Once you generate a timetable, it will automatically appear here for future review, editing, and reuse.</p>`;
+        return;
+      }
+
+      container.innerHTML = savedTimetables.map((tt, idx) => {
+        const classList = tt.columns.map(c => c.classLabel).join(', ');
+        const dateRange = tt.days.length ? `${tt.days[0].date} to ${tt.days[tt.days.length - 1].date}` : 'N/A';
+        return `
+          <div class="archive-card">
+            <div>
+              <h3>${tt.title || 'Untitled Timetable'}</h3>
+              <div class="archive-meta">
+                <div><strong>Exam Dates:</strong> ${dateRange} (${tt.days.length} days)</div>
+                <div><strong>Classes:</strong> ${classList}</div>
+                <div><strong>Invigilators:</strong> ${tt.selectedTeachers.length} teachers</div>
+                <div><strong>Last Updated:</strong> ${tt.updatedAt || tt.createdAt}</div>
+              </div>
+            </div>
+            <div class="archive-actions">
+              <button class="btn btn-primary btn-sm" onclick="openSavedTimetable(${idx})">Review / Edit</button>
+              <button class="btn btn-secondary btn-sm" onclick="reuseSavedSetup(${idx})">Reuse Setup</button>
+              <button class="btn btn-danger" onclick="deleteSavedTimetable(${idx})">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSavedTimetable(idx) {
+      const target = savedTimetables[idx];
+      if (!target) return;
+      generatedSchedule = JSON.parse(JSON.stringify(target));
+      renderGeneratedTimetable();
+      switchTab('timetable', document.querySelectorAll('.nav-tab')[2]);
+    }
+
+    function reuseSavedSetup(idx) {
+      const target = savedTimetables[idx];
+      if (!target) return;
+
+      document.getElementById('cfg-title').value = target.title || '';
+      document.getElementById('cfg-school').value = target.school || '';
+      document.getElementById('cfg-head-name').value = target.headName || '';
+      document.getElementById('cfg-head-title').value = target.headTitle || '';
+
+      if (target.startDate) document.getElementById('cfg-start-date').value = target.startDate;
+      if (target.endDate) document.getElementById('cfg-end-date').value = target.endDate;
+      if (target.numSessions) {
+        document.getElementById('cfg-num-sessions').value = target.numSessions;
+      }
+
+      renderSessionInputs(target.rawSessionConfigs || null);
+      buildExamDaysList();
+      renderConfigSelections(target);
+
+      switchTab('configure', document.querySelectorAll('.nav-tab')[1]);
+      alert("Setup loaded! Adjust your new exam dates or selections and click 'Generate & Save Timetable'.");
+    }
+
+    function deleteSavedTimetable(idx) {
+      if (!confirm("Permanently delete this saved timetable from your archive?")) return;
+      const removed = savedTimetables.splice(idx, 1)[0];
+      saveTimetablesToStorage();
+      if (generatedSchedule && removed && generatedSchedule.id === removed.id) {
+        generatedSchedule = savedTimetables.length > 0 ? JSON.parse(JSON.stringify(savedTimetables[0])) : null;
+      }
+      renderSavedTimetablesList();
+    }
+
+    // ==================== EXPORT CSV ====================
+    function exportCSV() {
+      if (!generatedSchedule) return;
+      const headers = [
+        "DATE",
+        "SESSION",
+        ...generatedSchedule.columns.map(c => c.venue ? `${c.classLabel} (${c.venue})` : c.classLabel),
+        "TIME"
+      ];
+
+      const rows = [headers.join(",")];
+
+      generatedSchedule.days.forEach(day => {
+        day.sessions.forEach(sess => {
+          const line = [
+            `"${day.date}"`,
+            `"${sess.sessionName}"`,
+            ...sess.teachers.map(t => `"${t}"`),
+            `"${sess.timeRange}"`
+          ];
+          rows.push(line.join(","));
+        });
+      });
+
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(generatedSchedule.title || 'Invigilation_Timetable').replace(/[^a-z0-9]/gi, '_')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== INITIALIZE ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      renderMasterLists();
+      initDefaultDates();
+      renderConfigSelections();
+      renderSavedTimetablesList();
+    });
+  </script>
+</body>
+</html>
